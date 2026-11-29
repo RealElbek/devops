@@ -37,6 +37,21 @@ docker compose up --build -d --wait      # or: make up
 | <http://localhost/health/booking> | Health of one service + its DB (`event`, `booking`, `payment`, `ticket`) |
 | <http://localhost:8080> | cAdvisor monitoring |
 
+### Step by step: what happens
+
+| # | Command | What happens |
+| - | ------- | ------------ |
+| 1 | `git clone https://github.com/RealElbek/devops.git && cd devops` | Code is downloaded |
+| 2 | `make env` | `.env` is created from `.env.example` (one DB password per service) |
+| 3 | `make up` | 4 images are built, 10 containers start; it waits until all are **healthy** |
+| 4 | `make ps` | 10 containers, each `(healthy)` |
+| 5 | open <http://localhost> | Dashboard: **"All 4 services healthy"** |
+| 6 | `make smoke` | A full booking runs through all 4 services → `Smoke test passed.`; dashboard numbers go up |
+| 7 | `make test` | Lint + tests of each service against its own real Postgres |
+| 8 | `make backup` | `backups/<time>/` with 4 files: `events`, `bookings`, `payments`, `tickets` `.dump` |
+| 9 | `make restore` | Checks the 4 files → asks `yes` → safety backup → services stop for a few seconds → data is back |
+| 10 | `make down` | Everything stops; **data is kept** (`make clean` deletes data too ⚠️) |
+
 Try a booking:
 
 ```sh
