@@ -130,3 +130,19 @@ Architecture: [docs/architecture.md](docs/architecture.md)
 | Lab 1: Reverse proxy | `nginx/nginx.conf` (API gateway), service ports not published |
 | Lab 2: Health checks | `healthcheck:` on every DB, service and the gateway, `docker compose ps` shows `(healthy)` |
 | Lab 3: cAdvisor | `cadvisor` service on :8080, analysis in [docs/report.md](docs/report.md) |
+
+
+
+
+
+cd ~/Desktop/devops
+make clean && rm -rf backups/* && docker compose ps
+make up && make ps
+make smoke
+CODE=$(docker compose exec -T ticket-db psql -U ticket_svc -d tickets -t -A -c "SELECT code FROM tickets LIMIT 1;") && echo "Chipta kodi: $CODE"
+curl -s localhost/api/v1/tickets/$CODE
+make backup && ls -lh backups/*/
+docker compose exec ticket-db psql -U ticket_svc -d tickets -c "DELETE FROM tickets;"
+curl -s localhost/api/v1/tickets/$CODE
+make restore
+curl -s localhost/api/v1/tickets/$CODE && echo "" && make ps && make smoke
