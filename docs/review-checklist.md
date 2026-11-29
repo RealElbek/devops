@@ -25,3 +25,12 @@ you checked and why it is fine).
 ## Docs
 - [ ] README / docs updated if commands, config or API changed
 - [ ] New architecture choice → new ADR in `docs/decisions.md`
+
+## Backup and Data Protection
+- [ ] Existing customer data is preserved
+- [ ] Backup retention rules are reviewed
+- [ ] Destructive commands are reviewed before execution
+- [ ] Database migrations have a rollback plan
+- [ ] Backup and restore are tested in an isolated environment
+- [ ] Critical failures block the merge
+- [ ] Reviewer provides specific and actionable feedback
