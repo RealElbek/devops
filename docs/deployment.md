@@ -47,6 +47,7 @@ make clean         # stop and DELETE data
 | Only the gateway + cAdvisor publish ports; `/internal/*` not routed | compose `ports:`, `nginx.conf` |
 | Log rotation (10 MB × 3 files) | `x-logging` |
 | Rate limiting (20 r/s per IP, burst 40) | nginx |
+| Response cache: event list + seat maps for 10 s (`X-Cache: HIT/MISS/STALE`); availability, bookings, payments never cached | nginx (`proxy_cache`), ADR-014 |
 | Secrets only in `.env` (git-ignored) + gitleaks in CI | `.gitignore`, `ci.yml` |
 | Pinned image and package versions, Dependabot | each service's Dockerfile + requirements, `.github/dependabot.yml` |
 

@@ -88,6 +88,8 @@ Latest results: [docs/report.md](docs/report.md)
   without charging twice or issuing duplicate tickets
 - **Healthchecks** everywhere + `depends_on: service_healthy` (correct startup order)
 - **Restart policies**, **resource limits**, **log rotation**, **request IDs** across all services
+- **Caching**: the gateway caches the event list and seat maps for 10 s (`curl -I localhost/api/v1/events`
+  shows `X-Cache: HIT`); seat availability and payments are never cached, so a seat can't be sold twice
 - **Horizontal scaling**: `docker compose up -d --scale booking-service=3`; the gateway balances automatically
 - **Security**: non-root, read-only containers, `cap_drop: ALL`, internal networks, `/internal/*`
   endpoints not exposed, secrets in git-ignored `.env`, gitleaks in CI, no card data
@@ -102,7 +104,7 @@ services/
   booking-service/    seat holds, availability    (booking_service/, tests/, Dockerfile)
   payment-service/    simulated payments          (payment_service/, tests/, Dockerfile)
   ticket-service/     tickets, entrance check     (ticket_service/, tests/, Dockerfile)
-nginx/nginx.conf      API gateway: routing per service, rate limit, request id
+nginx/nginx.conf      API gateway: routing per service, rate limit, cache, request id
 docker-compose.yml    4 services + 4 databases + gateway + cadvisor (+ tests profile)
 scripts/              smoke_test.sh, resilience_test.sh, backup.sh, restore.sh, db_lib.sh
 docs/                 architecture, api, deployment, decisions, report, team docs
