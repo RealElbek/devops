@@ -79,3 +79,14 @@ Paying touches payment-, booking- and ticket-service. Instead of a distributed t
 called twice safely, and the payment row is locked and records its status. If any service fails
 in the middle, the client retries `/pay` and the flow continues without charging or issuing twice.
 A message queue (e.g. RabbitMQ) with an outbox would be the next step for automatic retries.
+
+## ADR-014: Cache read-only event data in the gateway, never availability or money
+**Date:** 2026-12-06 · **Status:** accepted
+The event list, one event and its seat map are read by every visitor but change only when an
+event is created. nginx caches these `GET` responses for **10 s** (`proxy_cache`), so many users
+cost the event database one query, and the cached copy is still served (`STALE`) if
+event-service is briefly down. Seat **availability**, bookings, payments, tickets and stats are
+**never cached**: a stale "seat is free" answer would break the main rule (never sell a seat
+twice). Trade-off: a new event can take up to 10 s to appear in the list. We chose the gateway
+over Redis because it needs no code changes; Redis would be the next step for caching data that
+services fetch from each other.

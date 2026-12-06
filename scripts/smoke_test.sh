@@ -55,4 +55,9 @@ done
 sold=$(curl -fsS "$API/stats/booking" | json 'd["seats_sold"]')
 [ "$sold" -ge 2 ] && pass "[dashboard]       GET /api/v1/stats/* from all 4 services ($sold seats sold)" || fail "stats: seats_sold=$sold"
 
+cache() { curl -s -o /dev/null -D - "$1" | tr -d '\r' | awk -F': ' 'tolower($1)=="x-cache"{print $2}'; }
+cache "$API/events/$event_id/seats" >/dev/null
+[ "$(cache "$API/events/$event_id/seats")" = HIT ] && pass "[gateway cache]   2nd GET /events/$event_id/seats -> X-Cache: HIT" || fail "seat map not cached"
+[ -z "$(cache "$API/events/$event_id/availability")" ] && pass "[gateway cache]   availability is never cached" || fail "availability must not be cached"
+
 echo "Smoke test passed."

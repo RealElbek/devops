@@ -17,10 +17,10 @@ wait_for() {  # wait_for <expected http code> <url> <seconds>
 }
 
 echo "1) Persistence: data survives 'docker compose down' + 'up'"
-before=$(curl -fsS "$BASE/api/v1/events" | json 'len(d)')
+before=$(curl -fsS "$BASE/api/v1/stats/event" | json 'd["events"]')   # stats are never cached
 docker compose down >/dev/null 2>&1
 docker compose up -d --wait --wait-timeout 180 >/dev/null 2>&1
-after=$(curl -fsS "$BASE/api/v1/events" | json 'len(d)')
+after=$(curl -fsS "$BASE/api/v1/stats/event" | json 'd["events"]')
 [ "$before" = "$after" ] && pass "events before=$before after=$after" || fail "lost data: before=$before after=$after"
 
 echo "2) Scaling: 3 booking-service replicas behind the gateway (other services stay at 1)"
@@ -50,6 +50,7 @@ code=$(status -X POST "$BASE/api/v1/bookings" -H 'Content-Type: application/json
 [ "$(status "$BASE/health/payment")" = 200 ] && pass "payment-service still healthy" || fail "payment-service broken"
 docker compose start event-service >/dev/null 2>&1
 docker compose up -d --wait --wait-timeout 180 >/dev/null 2>&1
-wait_for 200 "$BASE/api/v1/events" 60 && pass "event-service started -> API works again" || fail "API broken after outage"
+# /health is never cached, so this checks the real service (GET /events may come from the gateway cache)
+wait_for 200 "$BASE/health/event" 60 && pass "event-service started -> API works again" || fail "API broken after outage"
 
 echo "Resilience test passed."
