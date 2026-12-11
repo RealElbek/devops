@@ -1,6 +1,6 @@
 # ticket-service image. Build context is ./services (so the shared "common" package can be copied in).
 # Multi-stage: base (deps) -> test (ruff + pytest) -> runtime (small, non-root)
-FROM python:3.12-slim AS base
+FROM python:3.13-slim AS base
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
